@@ -62,10 +62,25 @@ section{padding:64px 0}
 footer{border-top:1px solid #252e4d;padding:26px 0;color:var(--soft);font-size:14px;text-align:center}
 .flake{position:fixed;top:-12px;z-index:5;pointer-events:none;background:#fff;opacity:.75;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(40px,105vh)}}
-@media(prefers-reduced-motion:reduce){.flake{display:none}*,*:before,*:after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+.card{border:2px solid #252e4d;transition:border-color .35s ease}
+.card:hover{transform:none;box-shadow:none;border-color:#fff}
+.btn{transition:filter .35s ease,box-shadow .15s ease}
+.btn:after{transition:left .8s cubic-bezier(.2,.7,.2,1)}
+.show{transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.sky:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff14 0 90px,transparent 90px 260px);background-size:368px 368px;animation:slide 12s linear infinite}
+@keyframes slide{to{background-position:368px 0}}
+.sky>.wrap,.hill{position:relative;z-index:1}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.step{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;align-items:center;margin-top:48px}
+.step h3{margin:12px 0 6px;font-size:24px}.step p{margin:0}
+.num{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:8px;background:#fff;color:var(--blue);font-weight:900;font-size:22px}
+.shot{width:100%;height:auto;border-radius:10px;border:2px solid #fff;display:block}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fox,.cloud,h1,.lead{animation:none}}
 </style>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <header class="sky">
 <i class="cloud" style="left:4%;top:180px"></i><i class="cloud" style="right:6%;top:130px"></i>
 <div class="wrap">
@@ -87,12 +102,8 @@ footer{border-top:1px solid #252e4d;padding:26px 0;color:var(--soft);font-size:1
 </div>
 </div></section>
 <section id="start" class="band"><div class="wrap">
-<h2>From download to world</h2>
-<div class="grid">
-<div><span class="big">1</span>Open Youby Client and type your name.</div>
-<div><span class="big">2</span>Pick a version, or keep the one already selected.</div>
-<div><span class="big">3</span>Press Enter. The first run downloads the game, so give it a few minutes.</div>
-</div>
+<h2>Download Step by Step</h2>
+<div class="step"><div><span class="num">1</span><h3>Download and open</h3><p>Pick the Windows or Linux button, then open the file. On first launch, type your player name.</p></div><img class="shot" src="website/screen-welcome.png" width="1600" height="720" loading="lazy" alt="Youby Client welcome screen asking for a player name"></div><div class="step"><div><span class="num">2</span><h3>Press Enter to play</h3><p>Your name and version are shown at the top. The first run downloads the game, so give it a few minutes.</p></div><img class="shot" src="website/screen-menu.png" width="1600" height="720" loading="lazy" alt="Youby Client main menu with the Play option"></div><div class="step"><div><span class="num">3</span><h3>Choose your version</h3><p>Press 2 to switch between installed versions, releases and snapshots.</p></div><img class="shot" src="website/screen-versions.png" width="1600" height="720" loading="lazy" alt="Youby Client version selection screen"></div><div class="step"><div><span class="num">4</span><h3>Add mods</h3><p>Press 4 for Fabric, Forge or your OptiFine installer.</p></div><img class="shot" src="website/screen-mods.png" width="1600" height="720" loading="lazy" alt="Youby Client mod loaders screen"></div>
 </div></section>
 <section id="faq"><div class="wrap">
 <h2>Frequently asked questions</h2>
@@ -110,24 +121,27 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!calm && "IntersectionObserver" in window) {
   const seen = new IntersectionObserver(list => list.forEach(e => {
     if (!e.isIntersecting) return;
-    const el = e.target; seen.unobserve(el);
-    el.classList.add("show"); el.classList.remove("hide");
-    setTimeout(() => el.classList.remove("show"), 800);
-  }), { threshold: .15 });
-  document.querySelectorAll("section h2, .grid > div").forEach(el => { el.classList.add("hide"); seen.observe(el); });
+    seen.unobserve(e.target);
+    e.target.classList.add("show"); e.target.classList.remove("hide");
+    setTimeout(() => e.target.classList.remove("show"), 1000);
+  }), { threshold: .12 });
+  document.querySelectorAll("section h2, .grid > div, .step").forEach(el => { el.classList.add("hide"); seen.observe(el); });
 }
-if (!calm) {
-  const fox = document.querySelector(".fox");
-  document.querySelector(".sky").addEventListener("pointermove", e => {
-    fox.style.transform = `perspective(700px) rotateY(${(e.clientX / innerWidth - .5) * 22}deg)`;
-  });
-}
-for (let i = 0; i < 80; i++) {
-  const f = document.createElement("i"), s = 3 + Math.random() * 4;
-  f.className = "flake";
-  f.style.cssText = `left:${Math.random()*98}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s`;
-  document.body.append(f);
-}
+const canvas = document.getElementById("snow"), ctx = canvas.getContext("2d");
+let w, h;
+const size = () => { w = canvas.width = innerWidth; h = canvas.height = innerHeight; };
+addEventListener("resize", size); size();
+const flakes = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.8, v: .4 + Math.random() }));
+let last = 0;
+(function draw(now = 0) {
+  const step = Math.min(now - last, 50) / 16 * (calm ? .35 : 1); last = now;
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = "rgba(255,255,255,.85)";
+  for (const f of flakes) {
+    f.y = (f.y + f.v * step / h) % 1;
+    ctx.beginPath(); ctx.arc(f.x * w + Math.sin(f.y * 12 + f.r * 5) * 18, f.y * h, f.r, 0, 7); ctx.fill();
+  }
+  requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
