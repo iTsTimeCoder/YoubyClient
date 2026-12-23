@@ -26,7 +26,7 @@
 > **Status: early access.** Game download and launch still need wider testing on real machines.
 
 ## Download
-Get the latest build from the **Releases** page of this repository.
+**[Download for Windows](https://github.com/iTsTimeCoder/YoubyClient/releases/download/windows/YoubyClient.exe)** · **[Download for Linux](https://github.com/iTsTimeCoder/YoubyClient/releases/download/Linux/YoubyClient-linux)**
 
 | System | File | Requirement |
 |---|---|---|
@@ -72,7 +72,7 @@ The binary is created in `source/target/release/`. On Windows you can run `build
 2. In Vercel choose **Add New → Project** and import it.
 3. Set the framework preset to **Other** and deploy.
 
-To enable the download buttons, set `DOWNLOADS` at the bottom of `index.html` to your release file links.
+The download buttons point to the `windows` and `Linux` releases. Keep those tag and file names, or update the links in `index.html`.
 
 ## Project structure
 ```
