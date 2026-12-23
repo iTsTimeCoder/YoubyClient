@@ -126,4 +126,6 @@ You need to own Minecraft to use it. The launcher currently signs in with an off
 
 Youby Client is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.
 
-© 2026 Youby Client. All rights reserved.
+Youby Client is licensed under the [MIT License](LICENSE).
+
+© 2026 iTsTimeCoder. All rights reserved.
